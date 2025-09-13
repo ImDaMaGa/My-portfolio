@@ -1,0 +1,540 @@
+    <!DOCTYPE html>
+    <html lang="en" data-theme="forest">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Personal Portfolio</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.24/dist/full.min.css" rel="stylesheet" type="text/css" />
+        <style>
+            /* Custom forest theme colors */
+            :root {
+                --color-base-100: oklch(20.84% 0.008 17.911);
+                --color-base-200: oklch(18.522% 0.007 17.911);
+                --color-base-300: oklch(16.203% 0.007 17.911);
+                --color-base-content: oklch(83.768% 0.001 17.911);
+                --color-primary: oklch(68.628% 0.185 148.958);
+                --color-secondary: oklch(69.776% 0.135 168.327);
+                --color-accent: oklch(70.628% 0.119 185.713);
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            .scroll-fade-bg {
+                background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), 
+                                url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+                background-size: cover;
+                background-position: center;
+                transition: opacity 0.3s ease;
+            }
+
+            .fade-in {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 0.8s ease-out;
+            }
+
+            .fade-in.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .floating {
+                animation: floating 3s ease-in-out infinite;
+            }
+
+            @keyframes floating {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-20px); }
+            }
+
+            .gallery-card {
+                transition: all 0.4s ease;
+                cursor: pointer;
+            }
+
+            .gallery-card:hover {
+                transform: translateY(-10px) scale(1.02);
+            }
+
+            .modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.9);
+                backdrop-filter: blur(20px);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+
+            .modal-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .modal-content {
+                max-width: 90vw;
+                max-height: 90vh;
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(20px);
+                border-radius: 20px;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                padding: 20px;
+                transform: scale(0.8);
+                transition: transform 0.3s ease;
+            }
+
+            .modal-overlay.active .modal-content {
+                transform: scale(1);
+            }
+
+            .glass-effect {
+                backdrop-filter: blur(16px) saturate(180%);
+                background-color: rgba(0, 0, 0, 0.3);
+                border: 1px solid rgba(255, 255, 255, 0.125);
+            }
+
+            .hover-glow {
+                transition: all 0.3s ease;
+            }
+
+            .hover-glow:hover {
+                box-shadow: 0 0 30px rgba(112, 195, 141, 0.4);
+                transform: translateY(-5px);
+            }
+
+            .text-gradient {
+                background: linear-gradient(45deg, var(--color-primary), var(--color-secondary));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .scroll-indicator {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0;
+                height: 4px;
+                background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+                z-index: 1000;
+                transition: width 0.3s ease;
+            }
+        </style>
+    </head>
+    <body class="bg-base-100 text-base-content">
+        <!-- Scroll Progress Indicator -->
+        <div class="scroll-indicator" id="scrollIndicator"></div>
+
+        <!-- Hero Section -->
+        <section class="min-h-screen scroll-fade-bg flex items-center justify-center relative overflow-hidden" id="hero">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20"></div>
+            <div class="text-center z-10 px-4 max-w-4xl mx-auto">
+                <div class="floating">
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6 text-gradient">
+                        Jhonatan Martínez
+                    </h1>
+                </div>
+                <p class="text-xl md:text-2xl mb-8 text-white/90 fade-in">
+                    IA y tecnología para la educación
+                </p>
+                <p class="text-lg mb-12 text-white/80 max-w-2xl mx-auto fade-in">
+                
+                </p>
+                <div class="fade-in">
+                    <button onclick="scrollToGallery()" class="btn btn-primary btn-lg hover-glow glass-effect">
+                        Galería
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Scroll Down Indicator -->
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/60 animate-bounce">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="min-h-screen py-20 bg-base-200">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16 fade-in">
+                    <h2 class="text-4xl md:text-6xl font-bold mb-6 text-gradient">
+                        My Gallery
+                    </h2>
+                    <p class="text-xl text-base-content/80 max-w-2xl mx-auto">
+                        Explore my diverse collections of creative work
+                    </p>
+                </div>
+
+                <!-- Grid of 5 Gallery Cards -->
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 fade-in">
+                        <!-- Card 1: Nature -->
+                        <div class="gallery-card relative overflow-hidden rounded-2xl h-80 bg-cover bg-center hover-glow" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2071&q=80')">
+                            <div class="absolute inset-0 flex flex-col justify-between p-6">
+                                <div>
+                                    <h3 class="text-2xl font-bold text-white mb-2">Competencia comunicativa</h3>
+                                    <p class="text-white/80">Clase 8 de septiembre</p>
+                                </div>
+                                <div class="flex justify-center">
+                                    <button onclick="openGalleryModal('nature')" class="btn btn-primary glass-effect hover-glow">
+                                        View
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Architecture -->
+                        <div class="gallery-card relative overflow-hidden rounded-2xl h-80 bg-cover bg-center hover-glow" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1541701494587-cb58502866ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')">
+                            <div class="absolute inset-0 flex flex-col justify-between p-6">
+                                <div>
+                                    <h3 class="text-2xl font-bold text-white mb-2">Architecture</h3>
+                                    <p class="text-white/80">Urban & Modern Design</p>
+                                </div>
+                                <div class="flex justify-center">
+                                    <button onclick="openGalleryModal('architecture')" class="btn btn-primary glass-effect hover-glow">
+                                        View Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Digital Art -->
+                        <div class="gallery-card relative overflow-hidden rounded-2xl h-80 bg-cover bg-center hover-glow" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')">
+                            <div class="absolute inset-0 flex flex-col justify-between p-6">
+                                <div>
+                                    <h3 class="text-2xl font-bold text-white mb-2">Digital Art</h3>
+                                    <p class="text-white/80">Innovation & Technology</p>
+                                </div>
+                                <div class="flex justify-center">
+                                    <button onclick="openGalleryModal('digital')" class="btn btn-primary glass-effect hover-glow">
+                                        View Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Portraits -->
+                        <div class="gallery-card relative overflow-hidden rounded-2xl h-80 bg-cover bg-center hover-glow" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2071&q=80')">
+                            <div class="absolute inset-0 flex flex-col justify-between p-6">
+                                <div>
+                                    <h3 class="text-2xl font-bold text-white mb-2">Portraits</h3>
+                                    <p class="text-white/80">People & Emotion</p>
+                                </div>
+                                <div class="flex justify-center">
+                                    <button onclick="openGalleryModal('portraits')" class="btn btn-primary glass-effect hover-glow">
+                                        View Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Abstract -->
+                        <div class="gallery-card relative overflow-hidden rounded-2xl h-80 bg-cover bg-center hover-glow md:col-span-2 lg:col-span-1" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')">
+                            <div class="absolute inset-0 flex flex-col justify-between p-6">
+                                <div>
+                                    <h3 class="text-2xl font-bold text-white mb-2">Abstract</h3>
+                                    <p class="text-white/80">Creative Expression</p>
+                                </div>
+                                <div class="flex justify-center">
+                                    <button onclick="openGalleryModal('abstract')" class="btn btn-primary glass-effect hover-glow">
+                                        View Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal Carousel -->
+        <div id="galleryModal" class="modal-overlay">
+            <div class="modal-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="modalTitle" class="text-2xl font-bold text-white">Gallery</h3>
+                    <button onclick="closeGalleryModal()" class="btn btn-circle btn-sm glass-effect">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="relative">
+                    <div id="modalCarousel" class="carousel w-full rounded-xl overflow-hidden">
+                        <!-- Carousel items will be dynamically inserted here -->
+                    </div>
+                    
+                    <!-- Modal Navigation -->
+                    <div class="absolute left-4 right-4 top-1/2 flex -translate-y-1/2 transform justify-between">
+                        <button id="modalPrev" class="btn btn-circle glass-effect hover-glow">❮</button>
+                        <button id="modalNext" class="btn btn-circle glass-effect hover-glow">❯</button>
+                    </div>
+                    
+                    <!-- Modal Indicators -->
+                    <div id="modalIndicators" class="flex justify-center mt-4 space-x-2 overflow-auto ">
+                        <!-- Indicators will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <footer class="bg-base-300 py-12">
+            <div class="container mx-auto px-4 text-center fade-in">
+                <h3 class="text-2xl font-bold mb-4 text-gradient">Let's Connect</h3>
+                <p class="text-base-content/80 mb-6">Ready to create something amazing together?</p>
+                <div class="flex justify-center space-x-4">
+                    <button class="btn btn-primary btn-outline hover-glow">Contact Me</button>
+                    <button class="btn btn-secondary btn-outline hover-glow">Download CV</button>
+                </div>
+                <div class="mt-8 pt-8 border-t border-base-content/20">
+                    <p class="text-base-content/60">© 2025 John Doe. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            // Scroll progress indicator
+            window.addEventListener('scroll', () => {
+                const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+                document.getElementById('scrollIndicator').style.width = scrolled + '%';
+            });
+
+            // Fade in animation on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Smooth scroll to gallery
+            function scrollToGallery() {
+                document.getElementById('gallery').scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
+
+            // Scroll fade effect for hero background
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const heroSection = document.getElementById('hero');
+                const heroHeight = heroSection.offsetHeight;
+                
+                // Calculate fade opacity based on scroll position
+                const fadeOpacity = Math.max(0, 1 - (scrolled / heroHeight));
+                heroSection.style.opacity = fadeOpacity;
+            });
+
+            // Gallery data for each category
+            const galleryData = {
+                nature: {
+    title: "Competencia comunicativa",
+    images: [
+        { src: "images/Uni.jpeg", title: "Meta AI", desc: "Visual representation of Meta AI technology" },
+        { src: "images/Gato.jpg", title: "Image-fx", desc: "Cat with creative digital effects" },
+        { src: "images/Cel.jpeg", title: "Whisk", desc: "Futuristic smartphone design concept" },
+        { src: "images/daft.png", title: "Nano Banana", desc: "Daft Punk imagined on the moon" },
+        { src: "images/Lobo.jpg", title: "Image-fx", desc: "Farseer, favorite hero from Warcraft 3" },
+        { src: "images/Avicii.png", title: "Nano Banana", desc: "Avicii, iconic electronic music artist" },
+        { src: "images/AviciiB.jpg", title: "Whisk", desc: "Alternate artistic representation of Avicii" },
+        { src: "images/Station.jpg", title: "Whisk", desc: "Station Eleven, novel by Emily St. John Mandel" },
+        { src: "images/Col.jpeg", title: "Image-FX", desc: "Colombian cultural scene creatively visualized" },
+        { src: "images/Concert.jpeg", title: "Image-FX", desc: "Concert scene with digital image effects" },
+        { src: "images/D.jpeg", title: "Image-FX", desc: "Abstract digital artwork" },
+        { src: "images/English.jpeg", title: "Image-FX", desc: "Representation of English culture" },
+        { src: "images/Fire.jpg", title: "Image-FX", desc: "Dynamic fire visual effect" },
+        { src: "images/Foot.jpeg", title: "Image-FX", desc: "Artistic depiction of foot movement" },
+        { src: "images/India.jpeg", title: "Image-FX", desc: "Indian cultural or landscape imagery" },
+        { src: "images/MK.jpeg", title: "Image-FX", desc: "Creative visualization of MK scene" },
+        { src: "images/Mex.jpeg", title: "Image-FX", desc: "Mexican cultural landscape illustrated" },
+        { src: "images/Pala.jpeg", title: "Image-FX", desc: "Pala historical or scenic visual" },
+        { src: "images/Petra.jpeg", title: "Image-FX", desc: "Petra, archaeological wonder depicted artistically" },
+        { src: "images/Rome.jpeg", title: "Image-FX", desc: "Rome's historic architecture visualized" },
+        { src: "images/SH.jpeg", title: "Image-FX", desc: "Warcraft 3 hero" },
+        { src: "images/Stalin.png", title: "Image-FX", desc: "Historical image of the battle of Stalingrad with effects" },
+        { src: "images/TC.jpeg", title: "Image-FX", desc: "Artistic representation of a TC" },
+        { src: "images/Univ.jpeg", title: "Image-FX", desc: "University campus creatively illustrated" },
+        { src: "images/Writers.jpeg", title: "Image-FX", desc: "Portraits of writers with digital effects" },
+        { src: "images/China.jpeg", title: "Image-FX", desc: "Chinese cultural or landscape visualization" },
+        { src: "images/Castle.png", title: "Image-FX", desc: "Castle depicted in artistic style" },
+        { src: "images/Christ.jpeg", title: "Image-FX", desc: "Religious artwork of Christ digitally rendered" }
+    ]
+}                
+            };
+
+            let currentModalSlide = 0;
+            let currentGallery = null;
+
+            // Open gallery modal
+            function openGalleryModal(galleryId) {
+                currentGallery = galleryId;
+                currentModalSlide = 0;
+                const gallery = galleryData[galleryId];
+                
+                document.getElementById('modalTitle').textContent = gallery.title;
+                document.getElementById('galleryModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+                
+                loadModalCarousel(gallery.images);
+            }
+
+            // Close gallery modal
+            function closeGalleryModal() {
+                document.getElementById('galleryModal').classList.remove('active');
+                document.body.style.overflow = 'auto';
+                currentGallery = null;
+            }
+
+            // Load carousel images in modal
+            function loadModalCarousel(images) {
+                const carousel = document.getElementById('modalCarousel');
+                const indicators = document.getElementById('modalIndicators');
+                
+                // Clear existing content
+                carousel.innerHTML = '';
+                indicators.innerHTML = '';
+                
+                // Create carousel items
+                images.forEach((image, index) => {
+                    const slide = document.createElement('div');
+                    slide.className = `carousel-item relative w-full h-96 md:h-[500px] ${index === 0 ? 'block' : 'hidden'}`;
+                    slide.innerHTML = `
+                        <img src="${image.src}" class="w-full h-full object-cover" alt="${image.title}" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h4 class="text-xl font-bold mb-1">${image.title}</h4>
+                            <p class="text-white/80">${image.desc}</p>
+                        </div>
+                    `;
+                    carousel.appendChild(slide);
+                    
+                    // Create indicator
+                    const indicator = document.createElement('button');
+                    indicator.className = `btn btn-xs btn-circle glass-effect ${index === 0 ? 'btn-primary' : ''}`;
+                    indicator.textContent = index + 1;
+                    indicator.onclick = () => goToModalSlide(index);
+                    indicators.appendChild(indicator);
+                });
+            }
+
+            // Navigate modal carousel
+            function goToModalSlide(index) {
+                if (!currentGallery) return;
+                
+                const slides = document.querySelectorAll('#modalCarousel .carousel-item');
+                const indicators = document.querySelectorAll('#modalIndicators button');
+                
+                // Hide current slide
+                slides[currentModalSlide].classList.add('hidden');
+                slides[currentModalSlide].classList.remove('block');
+                indicators[currentModalSlide].classList.remove('btn-primary');
+                
+                // Show new slide
+                currentModalSlide = index;
+                slides[currentModalSlide].classList.remove('hidden');
+                slides[currentModalSlide].classList.add('block');
+                indicators[currentModalSlide].classList.add('btn-primary');
+            }
+
+            function nextModalSlide() {
+                if (!currentGallery) return;
+                const totalSlides = galleryData[currentGallery].images.length;
+                const nextIndex = (currentModalSlide + 1) % totalSlides;
+                goToModalSlide(nextIndex);
+            }
+
+            function previousModalSlide() {
+                if (!currentGallery) return;
+                const totalSlides = galleryData[currentGallery].images.length;
+                const prevIndex = currentModalSlide === 0 ? totalSlides - 1 : currentModalSlide - 1;
+                goToModalSlide(prevIndex);
+            }
+
+            // Modal navigation event listeners
+            document.getElementById('modalNext').addEventListener('click', nextModalSlide);
+            document.getElementById('modalPrev').addEventListener('click', previousModalSlide);
+
+            // Close modal on backdrop click
+            document.getElementById('galleryModal').addEventListener('click', (e) => {
+                if (e.target.id === 'galleryModal') {
+                    closeGalleryModal();
+                }
+            });
+
+            // Close modal on escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && currentGallery) {
+                    closeGalleryModal();
+                }
+            });
+
+            // Initial fade-in trigger for elements in view
+            setTimeout(() => {
+                document.querySelectorAll('.fade-in').forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight) {
+                        el.classList.add('visible');
+                    }
+                });
+            }, 100);
+
+
+            // Fetch data from external JSON file
+async function loadGalleryFromJSON() {
+    try {
+        const response = await fetch('galleryData.json');
+        const data = await response.json();
+        createGalleryFromData(data.nature.images);
+    } catch (error) {
+        console.error('Error loading gallery data:', error);
+    }
+}
+
+function createGalleryFromData(images) {
+    const container = document.getElementById('gallery-container');
+    container.innerHTML = '';
+    
+    images.forEach(image => {
+        const imageCard = document.createElement('div');
+        imageCard.className = 'image-card';
+        
+        imageCard.innerHTML = `
+            <img src="${image.src}" alt="${image.title}" loading="lazy">
+            <div class="image-info">
+                <h3>${image.title}</h3>
+                <p>${image.desc}</p>
+            </div>
+        `;
+        
+        container.appendChild(imageCard);
+    });
+}
+
+// Load gallery when page loads
+document.addEventListener('DOMContentLoaded', loadGalleryFromJSON);
+        </script>
+    </body>
+    </html>
